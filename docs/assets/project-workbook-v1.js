@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const validProjects = new Set(['customer-behavior','global-economics','hr-data','london-housing','used-cars','war-economies','gun-violence','olympics','african-crises']);
+const validProjects = new Set(['customer-behavior','global-economics','hr-data','london-housing','used-cars','war-economies']);
 let plotlyPromise;
 function loadPlotly() {
   if (window.Plotly) return Promise.resolve(window.Plotly);
@@ -26,8 +26,8 @@ function link(text, href, cls='btn') {
 }
 function showError(container, project, error, chart) {
   container.replaceChildren();
-  const message = el('div','chart-placeholder', chart?.mapParts?'The map could not load. Try refreshing or opening it in a WebGL-enabled browser.':'Interactive chart is unavailable. Open the source project to see the original analysis.');
-  if (project && project.notebook) message.append(link('Open source project ↗',project.notebook));
+  const message = el('div','chart-placeholder', chart?.mapParts?'The map could not load. Try refreshing or opening it in a WebGL-enabled browser.':'Interactive chart is unavailable. Open the notebook to see the static version.');
+  if (project && project.notebook) message.append(link('Open notebook ↗',project.notebook));
   container.append(message);
   console.warn(error);
 }
@@ -82,22 +82,14 @@ function mountChart(target, chart, project) {
 function init(data) {
   const p=data.project, charts=data.charts;
   $('project-title').textContent=p.name;document.title=p.name+' | Hazem Hany';
-  $('category').textContent=(p.tool==='Excel'?'Excel · ':'')+p.category;$('project-summary').textContent=p.summary;
+  $('category').textContent=p.category;$('project-summary').textContent=p.summary;
   $('methods').replaceChildren(...p.methods.map(m=>el('span','chip',m)));
   const metric=el('div','metric');
   metric.textContent=p.interactive+' interactive · '+(charts.length-p.interactive)+' static visualizations';
-  $('project-meta').replaceChildren(link(p.tool==='Excel'?'Open Excel project on GitHub ↗':'Open notebook on GitHub ↗',p.notebook,'btn primary'),metric);
+  $('project-meta').replaceChildren(link('Open notebook on GitHub ↗',p.notebook,'btn primary'),metric);
   $('controls').hidden=false;
   if (!p.interactive) $('chart-type').querySelector('option[value="plotly"]').disabled=true;
   const results=$('chart-results'), groups=new Map(), items=[];
-  if(p.tool==='Excel'){
-    document.body.classList.add('excel-project');
-    const panel=$('excel-overview');panel.hidden=false;
-    const metrics=el('div','excel-kpis');for(const [name,value] of p.kpis||[]){const k=el('div','excel-kpi');k.append(el('strong','',value),el('span','',name));metrics.append(k)}
-    panel.append(metrics);
-    if(p.sourceNote)panel.append(el('p','excel-source',p.sourceNote));
-    if(p.insights?.length){const section=$('excel-insights');section.hidden=false;section.append(el('h2','','Insights'));const list=el('ul','');for(const line of p.insights)list.append(el('li','',line));section.append(list)}
-  }
   results.replaceChildren();
   const observe = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
     for (const e of entries) {
@@ -115,7 +107,7 @@ function init(data) {
       group=el('section','chart-group');group.append(el('h3','group-title',groupName));
       groups.set(groupName,group);results.append(group);
     }
-    const card=el('article','chart-card');if(chart.wide)card.classList.add('wide-chart');
+    const card=el('article','chart-card');
     const caption=el('div','chart-caption');
     const title=el('h3','',chart.title||'Notebook visualization');title.id='chart-title-'+index;
     caption.append(title,el('span','',chart.mapParts?'Interactive · '+chart.pointCount.toLocaleString()+' points':chart.kind==='plotly'?'Interactive':'Static'));
@@ -153,7 +145,23 @@ function init(data) {
   filter();
 }
 const slug=new URLSearchParams(location.search).get('project');
-if(!validProjects.has(slug)){
+const excelSlugs=new Set(['gun-violence','olympics','african-crises']);
+function showExcel(p){
+  if(!p)throw Error('Excel project not found');
+  $('project-title').textContent=p.name;document.title=p.name+' | Hazem Hany';
+  $('category').textContent='Microsoft Excel';$('project-summary').textContent=p.summary;
+  $('project-meta').replaceChildren(link('View project on GitHub ↗',p.archive,'btn primary'));
+  $('charts-section').hidden=true;
+  const section=$('excel-workbook');section.hidden=false;section.append(el('h2','','Excel workbook'));
+  const card=el('div','workbook-file');card.append(el('strong','',p.file));
+  if(p.workbook){card.append(el('p','','Original Excel file. Open in Microsoft Excel to use the workbook and its built-in dashboard.'));card.append(link('Open workbook on GitHub ↗',p.workbook,'btn primary'));}
+  else {card.append(el('p','','Original workbook is not published yet.'));}
+  section.append(card);
+}
+
+if(excelSlugs.has(slug)){
+  fetch('data/projects.json').then(r=>{if(!r.ok)throw Error('Project could not be loaded.');return r.json()}).then(items=>showExcel(items.find(p=>p.id===slug))).catch(e=>{$('project-title').textContent='Unable to load project';$('charts-section').hidden=true;console.warn(e)});
+}else if(!validProjects.has(slug)){
  $('project-title').textContent='Project not found';
  $('chart-results').replaceChildren(el('p','status','Choose a project from the portfolio.'));
  $('chart-count').textContent='';

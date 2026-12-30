@@ -6,7 +6,7 @@ Selected Python and Excel data analysis projects.
 
 [Open the portfolio on GitHub Pages](https://HazemHany77.github.io/Portfolio/)
 
-The site includes nine projects, 98 interactive Plotly visualizations, and a full project index. To publish it, set **Settings → Pages → Deploy from a branch → main → /docs**.
+The site includes nine projects, 66 interactive Python visualizations, and a full project index. To publish it, set **Settings → Pages → Deploy from a branch → main → /docs**.
 
 ## Featured Projects
 
@@ -18,9 +18,9 @@ Explores customer spending, purchase patterns and marketing campaign response th
 
 Explores macroeconomic indicators including GDP, GNI, inflation, unemployment, fiscal balances and government revenue, using data cleaning and exploratory visualization.
 
-### [US Gun Violence Analysis](Excel/gun-violence)
+### [US Gun Violence Analysis](https://github.com/HazemHany77/Data-analysis-projects/tree/main/Excel/gun-violence)
 
-An Excel dashboard analyzing aggregate U.S. gun violence reporting from 2013–2018, including time trends, demographics and public-policy indicators. [Explore the interactive dashboard](https://hazemhany77.github.io/Portfolio/project.html?project=gun-violence).
+Microsoft Excel project. [View project](https://hazemhany77.github.io/Portfolio/project.html?project=gun-violence). Original workbook pending publication.
 
 ## More Projects
 
