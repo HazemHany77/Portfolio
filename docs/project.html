@@ -5,11 +5,12 @@
 <title>Project | Hazem Hany</title>
 <meta name="description" content="Explore Python data analysis visualizations and original Excel workbooks visualizations.">
 <link rel="stylesheet" href="assets/style-workbook-v1.css">
+<script>const caseId=new URLSearchParams(location.search).get('project');if(['african-crises','olympics','gun-violence'].includes(caseId))location.replace('cases/'+caseId+'.html');</script>
 </head>
 <body>
-<header class="topbar"><nav class="wrap nav" aria-label="Main navigation"><a class="brand" href="index.html">Hazem<span>.</span> Hany</a><div class="navlinks"><a class="nav-home" href="index.html#featured">Featured</a><a href="index.html#all-projects">All projects</a><a class="nav-github" href="https://github.com/HazemHany77">GitHub ↗</a></div></nav></header>
+<header class="topbar"><nav class="wrap nav" aria-label="Main navigation"><a class="brand" href="index.html">Hazem<span>.</span> Hany</a><div class="navlinks"><a class="nav-home" href="index.html#work">Featured</a><a href="index.html#work">All projects</a><a class="nav-github" href="https://github.com/HazemHany77">GitHub ↗</a></div></nav></header>
 <main class="wrap">
-<section class="project-top"><a class="breadcrumb" href="index.html#all-projects">← All projects</a><p class="tag" id="category">Python analysis</p><h1 id="project-title">Loading project…</h1><p class="summary" id="project-summary"></p><div class="tags" id="methods"></div><div class="project-meta" id="project-meta"></div></section>
+<section class="project-top"><a class="breadcrumb" href="index.html#work">← All projects</a><p class="tag" id="category">Python analysis</p><h1 id="project-title">Loading project…</h1><p class="summary" id="project-summary"></p><div class="tags" id="methods"></div><div class="project-meta" id="project-meta"></div></section>
 <section id="excel-workbook" class="excel-workbook" hidden></section>
 <section class="charts-section" aria-labelledby="charts-title" id="charts-section">
 <div class="toolbar"><div><h2 id="charts-title">Visualizations</h2><p id="chart-count" aria-live="polite">Loading saved charts…</p></div><div class="controls" id="controls" hidden><div><label for="chart-search">Find a chart</label><input type="search" id="chart-search" placeholder="Search charts"></div><div><label for="chart-type">Chart type</label><select id="chart-type"><option value="all">All charts</option><option value="plotly">Interactive</option><option value="image">Static</option></select></div></div></div>
