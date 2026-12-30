@@ -1,0 +1,123 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const validProjects = new Set(['customer-behavior','global-economics','hr-data','heart-disease','london-housing','used-cars','war-economies']);
+let plotlyPromise;
+function loadPlotly() {
+  if (window.Plotly) return Promise.resolve(window.Plotly);
+  if (!plotlyPromise) plotlyPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.plot.ly/plotly-2.35.2.min.js';
+    script.onload = () => window.Plotly ? resolve(window.Plotly) : reject(Error('Plotly did not initialize.'));
+    script.onerror = () => reject(Error('The Plotly library could not be loaded.'));
+    document.head.append(script);
+  });
+  return plotlyPromise;
+}
+function el(tag, cls, text) {
+  const result = document.createElement(tag);
+  if (cls) result.className = cls;
+  if (text !== undefined) result.textContent = text;
+  return result;
+}
+function link(text, href, cls='btn') {
+  const result = el('a',cls,text);
+  result.href = href;
+  return result;
+}
+function showError(container, project, error) {
+  container.replaceChildren();
+  const message = el('div','chart-placeholder','Interactive chart is unavailable. Open the notebook to see the static version.');
+  if (project && project.notebook) message.append(link('Open notebook ↗',project.notebook));
+  container.append(message);
+  console.warn(error);
+}
+function mountChart(target, chart, project) {
+  if (target.dataset.mounted) return;
+  target.dataset.mounted = 'true';
+  loadPlotly().then(Plotly => {
+    if (!target.isConnected) return;
+    target.replaceChildren();
+    const layout = {...chart.spec.layout, autosize:true};
+    const sourceHeight = Number(layout.height) || 600;
+    delete layout.width;
+    layout.height = Math.max(430,Math.min(sourceHeight,950));
+    const config = {...chart.spec.config,responsive:true,displayModeBar:true,displaylogo:false,topojsonURL:new URL('assets/',document.baseURI).href};
+    return Plotly.newPlot(target,chart.spec.data,layout,config);
+  }).catch(error => showError(target,project,error));
+}
+function init(data) {
+  const p=data.project, charts=data.charts;
+  $('project-title').textContent=p.name;document.title=p.name+' | Hazem Hany';
+  $('category').textContent=p.category;$('project-summary').textContent=p.summary;
+  $('methods').replaceChildren(...p.methods.map(m=>el('span','chip',m)));
+  const metric=el('div','metric');
+  metric.textContent=p.interactive+' interactive · '+(charts.length-p.interactive)+' static visualizations';
+  $('project-meta').replaceChildren(link('Open notebook on GitHub ↗',p.notebook,'btn primary'),metric);
+  $('controls').hidden=false;
+  if (!p.interactive) $('chart-type').querySelector('option[value="plotly"]').disabled=true;
+  const results=$('chart-results'), groups=new Map(), items=[];
+  results.replaceChildren();
+  const observe = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (e.isIntersecting) {
+        const item=items.find(i=>i.target===e.target);
+        if (item) mountChart(item.target,item.chart,p);
+        observe.unobserve(e.target);
+      }
+    }
+  },{rootMargin:'250px 0px'}) : null;
+  charts.forEach((chart,index) => {
+    const groupName=chart.section || 'Visualizations';
+    let group=groups.get(groupName);
+    if (!group) {
+      group=el('section','chart-group');group.append(el('h3','group-title',groupName));
+      groups.set(groupName,group);results.append(group);
+    }
+    const card=el('article','chart-card');
+    const caption=el('div','chart-caption');
+    const title=el('h3','',chart.title||'Notebook visualization');title.id='chart-title-'+index;
+    caption.append(title,el('span','',chart.kind==='plotly'?'Interactive':'Static'));
+    card.append(caption);
+    let target;
+    if (chart.kind==='plotly') {
+      const scroller=el('div','chart-scroll');scroller.tabIndex=0;scroller.setAttribute('aria-labelledby',title.id);
+      target=el('div','chart-frame');target.style.minHeight=Math.max(430, Math.min(Number(chart.spec.layout.height)||600,950))+'px';
+      target.append(el('div','chart-placeholder','Loading interactive plot…'));
+      scroller.append(target);card.append(scroller);
+    } else {
+      const img=el('img','chart-image');img.alt=chart.title||'Notebook visualization';img.loading='lazy';
+      img.src='data:image/png;base64,'+chart.png;card.append(img);
+    }
+    group.append(card);items.push({card,chart,group,target});
+    if (target) {if(observe)observe.observe(target);else mountChart(target,chart,p);}
+  });
+  const empty=el('p','status','No charts match this filter.');empty.hidden=true;results.append(empty);
+  function filter() {
+    const query=$('chart-search').value.trim().toLowerCase(),kind=$('chart-type').value;
+    let count=0;
+    for(const item of items) {
+      const match=(!query||[item.chart.title,item.chart.section].join(' ').toLowerCase().includes(query))&&(kind==='all'||item.chart.kind===kind);
+      const wasHidden=item.card.hidden;item.card.hidden=!match;if(match){count++;if(wasHidden && item.target?.dataset.mounted && window.Plotly && item.target.data) requestAnimationFrame(()=>{try{window.Plotly.Plots.resize(item.target)}catch{}});}
+      if(match&&item.target&&!item.target.dataset.mounted&&observe)observe.observe(item.target);
+    }
+    for(const [name,group] of groups)group.hidden=!items.some(i=>i.group===group&&!i.card.hidden);
+    empty.hidden=count!==0;
+    $('chart-count').textContent=count+' of '+charts.length+' visualizations. '+(p.interactive?'Hover, zoom and use the legend on interactive charts.':'Saved notebook visualizations.');
+  }
+  $('chart-search').addEventListener('input',filter);
+  $('chart-type').addEventListener('change',filter);
+  filter();
+}
+const slug=new URLSearchParams(location.search).get('project');
+if(!validProjects.has(slug)){
+ $('project-title').textContent='Project not found';
+ $('chart-results').replaceChildren(el('p','status','Choose a project from the portfolio.'));
+ $('chart-count').textContent='';
+}else{
+ fetch('data/'+slug+'.json').then(r=>{if(!r.ok)throw Error('Project could not be loaded.');return r.json();}).then(init).catch(error=>{
+  $('project-title').textContent='Unable to load project';
+  $('chart-count').textContent='';
+  $('chart-results').replaceChildren(el('p','status','The project could not be loaded. Please reload or return to all projects.'));
+  console.warn(error);
+ });
+}

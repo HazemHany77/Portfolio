@@ -2,6 +2,12 @@
 
 Selected Python data analysis projects.
 
+## Interactive portfolio website
+
+[Open the portfolio on GitHub Pages](https://HazemHany77.github.io/Portfolio/)
+
+The site includes seven projects, 65 interactive Plotly visualizations, and a full project index. To publish it, set **Settings → Pages → Deploy from a branch → main → /docs**.
+
 ## Featured Projects
 
 ### [Customer Behavior Analysis](Python/Customer%20behavior%20analysis.ipynb)
