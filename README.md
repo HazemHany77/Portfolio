@@ -1,18 +1,22 @@
-# Hazem Hany | Data Analysis Portfolio
+# Hazem Hany Mohamed | Data Analysis Portfolio
 
-Selected Python and Excel data analysis projects.
+Selected Python, Excel, SQL and Power BI data analysis projects.
 
 ## Interactive portfolio website
 
 [Open the portfolio on GitHub Pages](https://HazemHany77.github.io/Portfolio/)
 
-The site includes nine projects, 66 interactive Python visualizations, and a full project index. To publish it, set **Settings → Pages → Deploy from a branch → main → /docs**.
+The site includes 12 project case studies, original project files, interactive Python visualizations, and a full project index. To publish it, set **Settings → Pages → Deploy from a branch → main → /docs**.
 
 ## Featured Projects
 
-### [Customer Behavior Analysis](Python/Customer%20behavior%20analysis.ipynb)
+### [Customer Behavior & Segmentation](docs/cases/customer-behavior.html)
 
-Explores customer spending, purchase patterns and marketing campaign response through data cleaning, feature engineering, exploratory analysis, hypothesis testing and RFM segmentation.
+Explores customer spending, purchase patterns and marketing campaign response through data cleaning, feature engineering, exploratory analysis, hypothesis testing and RFM segmentation. [Original 23-slide presentation (PDF)](https://github.com/HazemHany77/Data-analysis-projects/blob/main/Python/customer-behavior/Customer%20Personality%20Analysis.pdf).
+
+### [Brazilian E-commerce Analysis](docs/cases/brazilian-ecommerce.html)
+
+Analyzes revenue, delivery performance, product categories, payment behavior and customer satisfaction using the Olist dataset. [Original Python notebook](https://github.com/HazemHany77/Data-analysis-projects/blob/main/Python/brazilian-ecommerce/Brazilian%20E-commerce.ipynb).
 
 ### [Global Economic Indicators](Python/Global%20Economic%20indicators.ipynb)
 
