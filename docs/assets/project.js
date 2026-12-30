@@ -55,17 +55,29 @@ function mountChart(target, chart, project) {
   if (target.dataset.mounted) return;
   target.dataset.mounted = 'true';
   if (chart.mapParts) target.replaceChildren(el('div','chart-placeholder','Loading '+chart.pointCount.toLocaleString()+' vehicle locations…'));
-  Promise.all([loadPlotly(),chart.mapParts?mapData(chart):Promise.resolve(chart.spec.data)]).then(([Plotly,data])=>{
+  (async()=>{
+    const data=chart.mapParts?await mapData(chart):chart.spec.data;
     if (!target.isConnected) return;
-    target.replaceChildren();
-    const layout = {...chart.spec.layout, autosize:true};
-    const sourceHeight = Number(layout.height) || 600;
-    delete layout.width;
-    if(chart.mapParts) layout.mapbox={...layout.mapbox,zoom:Math.max(1.25,Math.min(layout.mapbox.zoom,Math.log2((Math.max(320,target.clientWidth)-55)/95)))};
-    layout.height = Math.max(430,Math.min(sourceHeight,950));
-    const config = {...chart.spec.config,responsive:true,displayModeBar:true,displaylogo:false,topojsonURL:new URL('assets/',document.baseURI).href};
-    return Plotly.newPlot(target,data,layout,config);
-  }).catch(error => showError(target,project,error,chart));
+    if(chart.mapParts&&!supportsMapWebGL()){
+      renderMapCanvas(target,data[0],chart.spec.layout);
+      return;
+    }
+    try {
+      const Plotly=await loadPlotly();
+      target.replaceChildren();
+      const layout = {...chart.spec.layout, autosize:true};
+      const sourceHeight = Number(layout.height) || 600;
+      delete layout.width;
+      if(chart.mapParts) layout.mapbox={...layout.mapbox,zoom:Math.max(1.25,Math.min(layout.mapbox.zoom,Math.log2((Math.max(320,target.clientWidth)-55)/95)))};
+      layout.height = Math.max(430,Math.min(sourceHeight,950));
+      const config = {...chart.spec.config,responsive:true,displayModeBar:true,displaylogo:false,topojsonURL:new URL('assets/',document.baseURI).href};
+      await Plotly.newPlot(target,data,layout,config);
+    }catch(error){
+      if(!chart.mapParts)throw error;
+      try{window.Plotly?.purge(target)}catch{}
+      renderMapCanvas(target,data[0],chart.spec.layout);
+    }
+  })().catch(error => showError(target,project,error,chart));
 }
 function init(data) {
   const p=data.project, charts=data.charts;
