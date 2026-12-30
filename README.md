@@ -6,7 +6,7 @@ Selected Python data analysis projects.
 
 [Open the portfolio on GitHub Pages](https://HazemHany77.github.io/Portfolio/)
 
-The site includes seven projects, 66 interactive Plotly visualizations, and a full project index. To publish it, set **Settings → Pages → Deploy from a branch → main → /docs**.
+The site includes six projects, 66 interactive Plotly visualizations, and a full project index. To publish it, set **Settings → Pages → Deploy from a branch → main → /docs**.
 
 ## Featured Projects
 

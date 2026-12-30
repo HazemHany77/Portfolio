@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const validProjects = new Set(['customer-behavior','global-economics','hr-data','heart-disease','london-housing','used-cars','war-economies']);
+const validProjects = new Set(['customer-behavior','global-economics','hr-data','london-housing','used-cars','war-economies']);
 let plotlyPromise;
 function loadPlotly() {
   if (window.Plotly) return Promise.resolve(window.Plotly);
