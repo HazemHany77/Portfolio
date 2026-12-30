@@ -6,7 +6,7 @@ Selected Python data analysis projects.
 
 [Open the portfolio on GitHub Pages](https://HazemHany77.github.io/Portfolio/)
 
-The site includes seven projects, 65 interactive Plotly visualizations, and a full project index. To publish it, set **Settings → Pages → Deploy from a branch → main → /docs**.
+The site includes seven projects, 66 interactive Plotly visualizations, and a full project index. To publish it, set **Settings → Pages → Deploy from a branch → main → /docs**.
 
 ## Featured Projects
 
@@ -21,3 +21,6 @@ Explores macroeconomic indicators including GDP, GNI, inflation, unemployment, f
 ## More Projects
 
 Visit my [complete data analysis project collection](https://github.com/HazemHany77/Data-analysis-projects).
+
+
+U.S. map boundaries: [Plotly.js TopoJSON](https://github.com/plotly/plotly.js/blob/v2.30.0/dist/topojson/usa_110m.json).

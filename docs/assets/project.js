@@ -24,26 +24,48 @@ function link(text, href, cls='btn') {
   result.href = href;
   return result;
 }
-function showError(container, project, error) {
+function showError(container, project, error, chart) {
   container.replaceChildren();
-  const message = el('div','chart-placeholder','Interactive chart is unavailable. Open the notebook to see the static version.');
+  const message = el('div','chart-placeholder', chart?.mapParts?'The map could not load. Try refreshing or opening it in a WebGL-enabled browser.':'Interactive chart is unavailable. Open the notebook to see the static version.');
   if (project && project.notebook) message.append(link('Open notebook ↗',project.notebook));
   container.append(message);
   console.warn(error);
 }
+async function mapData(chart) {
+  const base = chart.spec.data[0];
+  const chunks = await Promise.all(chart.mapParts.map(path => fetch(path).then(r => {
+    if (!r.ok) throw Error('A map data file could not be loaded.');
+    return r.json();
+  })));
+  const trace = {...base,lat:[],lon:[],hovertext:[],marker:{...base.marker,color:[]}};
+  for (const chunk of chunks) {
+    const length=chunk.lat.length;
+    if (chunk.lon.length!==length || chunk.hovertext.length!==length || chunk.price.length!==length) throw Error('Invalid map data.');
+    for (let i=0;i<length;i++) {
+      trace.lat.push(chunk.lat[i]);
+      trace.lon.push(chunk.lon[i]);
+      trace.hovertext.push(chunk.hovertext[i]);
+      trace.marker.color.push(chunk.price[i]);
+    }
+  }
+  if (trace.lat.length!==chart.pointCount) throw Error('Incomplete map data.');
+  return [trace];
+}
 function mountChart(target, chart, project) {
   if (target.dataset.mounted) return;
   target.dataset.mounted = 'true';
-  loadPlotly().then(Plotly => {
+  if (chart.mapParts) target.replaceChildren(el('div','chart-placeholder','Loading '+chart.pointCount.toLocaleString()+' vehicle locations…'));
+  Promise.all([loadPlotly(),chart.mapParts?mapData(chart):Promise.resolve(chart.spec.data)]).then(([Plotly,data])=>{
     if (!target.isConnected) return;
     target.replaceChildren();
     const layout = {...chart.spec.layout, autosize:true};
     const sourceHeight = Number(layout.height) || 600;
     delete layout.width;
+    if(chart.mapParts) layout.mapbox={...layout.mapbox,zoom:Math.max(1.25,Math.min(layout.mapbox.zoom,Math.log2((Math.max(320,target.clientWidth)-55)/95)))};
     layout.height = Math.max(430,Math.min(sourceHeight,950));
     const config = {...chart.spec.config,responsive:true,displayModeBar:true,displaylogo:false,topojsonURL:new URL('assets/',document.baseURI).href};
-    return Plotly.newPlot(target,chart.spec.data,layout,config);
-  }).catch(error => showError(target,project,error));
+    return Plotly.newPlot(target,data,layout,config);
+  }).catch(error => showError(target,project,error,chart));
 }
 function init(data) {
   const p=data.project, charts=data.charts;
@@ -76,19 +98,21 @@ function init(data) {
     const card=el('article','chart-card');
     const caption=el('div','chart-caption');
     const title=el('h3','',chart.title||'Notebook visualization');title.id='chart-title-'+index;
-    caption.append(title,el('span','',chart.kind==='plotly'?'Interactive':'Static'));
+    caption.append(title,el('span','',chart.mapParts?'Interactive · '+chart.pointCount.toLocaleString()+' points':chart.kind==='plotly'?'Interactive':'Static'));
     card.append(caption);
     let target;
     if (chart.kind==='plotly') {
       const scroller=el('div','chart-scroll');scroller.tabIndex=0;scroller.setAttribute('aria-labelledby',title.id);
-      target=el('div','chart-frame');target.style.minHeight=Math.max(430, Math.min(Number(chart.spec.layout.height)||600,950))+'px';
+      target=el('div',chart.mapParts?'chart-frame map-frame':'chart-frame');target.style.minHeight=Math.max(430, Math.min(Number(chart.spec.layout.height)||600,950))+'px';
       target.append(el('div','chart-placeholder','Loading interactive plot…'));
       scroller.append(target);card.append(scroller);
     } else {
       const img=el('img','chart-image');img.alt=chart.title||'Notebook visualization';img.loading='lazy';
       img.src='data:image/png;base64,'+chart.png;card.append(img);
     }
-    group.append(card);items.push({card,chart,group,target});
+    const note=chart.beforeText?el('p','analysis-note',chart.beforeText):null;
+    if(note) group.append(note);
+    group.append(card);items.push({card,chart,group,target,note});
     if (target) {if(observe)observe.observe(target);else mountChart(target,chart,p);}
   });
   const empty=el('p','status','No charts match this filter.');empty.hidden=true;results.append(empty);
@@ -97,7 +121,7 @@ function init(data) {
     let count=0;
     for(const item of items) {
       const match=(!query||[item.chart.title,item.chart.section].join(' ').toLowerCase().includes(query))&&(kind==='all'||item.chart.kind===kind);
-      const wasHidden=item.card.hidden;item.card.hidden=!match;if(match){count++;if(wasHidden && item.target?.dataset.mounted && window.Plotly && item.target.data) requestAnimationFrame(()=>{try{window.Plotly.Plots.resize(item.target)}catch{}});}
+      const wasHidden=item.card.hidden;item.card.hidden=!match;if(item.note)item.note.hidden=!match;if(match){count++;if(wasHidden && item.target?.dataset.mounted && window.Plotly && item.target.data) requestAnimationFrame(()=>{try{window.Plotly.Plots.resize(item.target)}catch{}});}
       if(match&&item.target&&!item.target.dataset.mounted&&observe)observe.observe(item.target);
     }
     for(const [name,group] of groups)group.hidden=!items.some(i=>i.group===group&&!i.card.hidden);
