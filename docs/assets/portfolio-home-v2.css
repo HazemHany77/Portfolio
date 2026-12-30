@@ -19,3 +19,18 @@
 .preview.panoramic-cover::before { content:""; position:absolute; inset:-16px; background:var(--cover-art) center/cover no-repeat; filter:blur(18px) brightness(.56); z-index:-1; }
 .preview.panoramic-cover img[data-theme-cover], .preview.selected-cover img[data-theme-cover] { object-fit:contain; }
 .preview.selected-cover { background:#0e1b27; }
+
+/* A spacious, dimensional dashboard deck. Five actual project views form a
+   single visual, instead of a rigid wall of tiny charts. */
+.showcase-deck { border-radius:22px; border-color:#3e666a; }
+.showcase-scene { position:relative; aspect-ratio:1.35; overflow:hidden; isolation:isolate;
+  background:radial-gradient(ellipse at 76% 14%,#2e5d5b 0,transparent 48%),radial-gradient(ellipse at 9% 85%,#264858 0,transparent 52%),linear-gradient(145deg,#142a36,#0c1922); }
+.showcase-scene::before { content:"";position:absolute;inset:0;background-image:linear-gradient(#99d6cc09 1px,transparent 1px),linear-gradient(90deg,#99d6cc09 1px,transparent 1px);background-size:32px 32px;z-index:-1; }
+.scene-screen { position:absolute; display:block; padding:4px; overflow:hidden; border:1px solid #81c3bb70; border-radius:9px; background:#162f3c; box-shadow:0 12px 28px #03090f90,0 0 0 1px #0c1922; }
+.scene-screen img { display:block; width:100%; height:auto; border-radius:5px; }
+.scene-back-left { width:54%; top:5%; left:3%; transform:rotate(-5deg);z-index:1; }
+.scene-back-right { width:51%; top:7%; right:2.8%; transform:rotate(5deg);z-index:1; }
+.scene-front-left { width:43%; bottom:4.5%; left:5%; transform:rotate(-3deg);z-index:2; }
+.scene-front-right { width:43%; bottom:3.8%; right:5%; transform:rotate(3deg);z-index:2; }
+.scene-main { width:82%; top:25%; left:9%; z-index:3; transform:rotate(-.5deg);border-color:#92e5d2;box-shadow:0 16px 35px #000a,0 0 26px #54c3a52a; }
+@media(max-width:620px){.scene-screen{padding:3px;border-radius:6px}.scene-screen img{border-radius:3px}.showcase-scene{aspect-ratio:1.3}}
